@@ -12,6 +12,10 @@ Run from `~/.config/nvim`. Reference source is the installed LazyVim checkout:
 
 - `git status --porcelain` must be empty. If not, stop and say so.
 - `OLD=$(git -C "$LV" rev-parse HEAD)`; note `git -C "$LV" describe --tags`.
+- `BASE=$(cat .claude/skills/lazyvim-sync/last-audited 2>/dev/null)` — the
+  upstream commit the previous run finished auditing. If the file is missing,
+  or `git -C "$LV" merge-base --is-ancestor "$BASE" "$OLD"` fails (unknown
+  commit, rewritten history), say so and use `BASE=$OLD`.
 - Record the baseline LSP-attach check from step 8.
 
 ## 2. Update
@@ -21,16 +25,20 @@ nvim --headless "+Lazy! sync" +qa
 NEW=$(git -C "$LV" rev-parse HEAD)
 ```
 
-`lazy-lock.json` is gitignored: nothing to commit here. If `OLD == NEW`, say
+`lazy-lock.json` is gitignored: nothing to commit here. If `BASE == NEW`, say
 so and still run the audit — the config may have drifted from the current
 version.
 
-## 3. Upstream changes (`OLD..NEW`, skip if equal)
+## 3. Upstream changes (`BASE..NEW`, skip if equal)
 
-- `git -C "$LV" log --oneline OLD..NEW`
+Starting from `BASE` rather than `OLD` also covers commits pulled in outside
+this skill since the last run (e.g. a manual `:Lazy sync`). Never re-analyze
+commits before `BASE`.
+
+- `git -C "$LV" log --oneline BASE..NEW`
 - `CHANGELOG.md` sections between the two versions — focus on `⚠ BREAKING CHANGES`, removed/renamed extras, deprecated options, plugin swaps.
-- `git -C "$LV" diff OLD..NEW -- NEWS.md`
-- `git -C "$LV" diff --stat OLD..NEW -- lua/lazyvim/plugins/extras` for added/removed extras.
+- `git -C "$LV" diff BASE..NEW -- NEWS.md`
+- `git -C "$LV" diff --stat BASE..NEW -- lua/lazyvim/plugins/extras` for added/removed extras.
 
 ## 4. Local config
 
@@ -56,7 +64,7 @@ rely on memory of LazyVim.
   a plugin disabled in one place and configured in another, keymaps that
   shadow LazyVim's without evident intent.
 - **Outdated** — options, APIs, plugin names or extras renamed/removed in
-  `OLD..NEW` or no longer present in `$LV` (e.g. `lspconfig` setup patterns vs
+  `BASE..NEW` or no longer present in `$LV` (e.g. `lspconfig` setup patterns vs
   `vim.lsp.config`, extras in `lazyvim.json` that no longer exist).
 - **Suggested extras / improvements** — only with local evidence: a hand-rolled
   spec an extra now covers, a language present in specs/flake/queries without
@@ -131,6 +139,17 @@ One commit per logical change, directly on `main`, message `<area>: <what>`
 matching `git log` style (e.g. `typst: build on the LazyVim extra instead of
 duplicating it`). No attribution lines.
 
-Finish with a summary: LazyVim `OLD → NEW`, applied (with commit hashes),
-declined, and anything needing manual follow-up (e.g. `nix develop` reload,
-`:Lazy` restart).
+Once every finding is applied or declined, record the audited commit — skip
+this if the run was aborted, so the next run re-covers the range:
+
+```sh
+git -C "$LV" rev-parse HEAD > .claude/skills/lazyvim-sync/last-audited
+git add .claude/skills/lazyvim-sync/last-audited
+git commit -m "claude: record LazyVim <describe --tags> as last audited"
+```
+
+Skip the commit if the file is unchanged.
+
+Finish with a summary: LazyVim `BASE → NEW` (and `OLD` if it differs),
+applied (with commit hashes), declined, and anything needing manual follow-up
+(e.g. `nix develop` reload, `:Lazy` restart).

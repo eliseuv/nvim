@@ -11,7 +11,7 @@ Run from `~/.config/nvim`. Reference source is the installed LazyVim checkout:
 ## 1. Preflight
 
 - `git status --porcelain` must be empty. If not, stop and say so.
-- `OLD=$(git -C "$LV" rev-parse HEAD)`; note `git -C "$LV" describe --tags`.
+- `OLD=$(git -C "$LV" rev-parse HEAD)`; note `git -C "$LV" describe --tags --exclude stable` (`stable` is a moving tag).
 - `BASE=$(cat .claude/skills/lazyvim-sync/last-audited 2>/dev/null)` — the
   upstream commit the previous run finished auditing. If the file is missing,
   or `git -C "$LV" merge-base --is-ancestor "$BASE" "$OLD"` fails (unknown
@@ -145,7 +145,7 @@ this if the run was aborted, so the next run re-covers the range:
 ```sh
 git -C "$LV" rev-parse HEAD > .claude/skills/lazyvim-sync/last-audited
 git add .claude/skills/lazyvim-sync/last-audited
-git commit -m "claude: record LazyVim <describe --tags> as last audited"
+git commit -m "claude: record LazyVim <describe --tags --exclude stable> as last audited"
 ```
 
 Skip the commit if the file is unchanged.

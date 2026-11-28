@@ -7,5 +7,12 @@ return {
         orientation = "vertical",
       },
     },
+    -- lean.nvim removed `setup()` and reads `vim.g.lean_config` from its
+    -- `plugin/` files, so the merged opts must be published before it loads.
+    -- Drop `init` and `config` once the LazyVim extra stops relying on `setup()`.
+    init = function(plugin)
+      vim.g.lean_config = require("lazy.core.plugin").values(plugin, "opts", false)
+    end,
+    config = function() end,
   },
 }

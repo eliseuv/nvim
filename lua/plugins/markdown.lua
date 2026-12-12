@@ -126,6 +126,10 @@ return {
     opts = {
       image = {
         enabled = true,
+        doc = {
+          max_width = 120,
+          max_height = 60,
+        },
       },
     },
   },

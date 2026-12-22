@@ -30,6 +30,15 @@ return {
     },
   },
 
+  -- Opaque mini messages: they overlap terminal windows in the bottom right,
+  -- whose text would otherwise show through the blanks in odd colours
+  {
+    "folke/noice.nvim",
+    opts = {
+      views = { mini = { win_options = { winblend = 0 } } },
+    },
+  },
+
   -- Dashboard
   {
     "folke/snacks.nvim",

@@ -50,4 +50,24 @@ return {
       },
     },
   },
+
+  -- Unicode input, such as `\to` for `→`: ftplugin/antt.lua and ftplugin/rattle.lua turn it on.
+  -- Lean's abbreviations have nearly every sign that AnTT's libraries use, and these are the rest,
+  -- or shorter names for common ones. They work in Lean files too.
+  {
+    "Julian/lean.nvim",
+    opts = {
+      abbreviations = {
+        extra = {
+          ["_"] = "◌",
+          [";"] = "⨾",
+          [";;"] = "⨟",
+          [".."] = "∙",
+          ["lvl"] = "𝓁",
+          ["heavyx"] = "✕",
+          ["pre="] = "⪯",
+        },
+      },
+    },
+  },
 }
